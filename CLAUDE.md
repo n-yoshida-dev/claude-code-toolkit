@@ -1,25 +1,13 @@
-# claude-code-toolkit
+@AGENTS.md
 
-公開用の Claude Code プラグイン集（マーケットプレイス名 `yoshida-toolkit`）。利用者は他人なので、README と出力は利用者が読んで分かる言葉で書く。
+<!-- 決まりの正本は AGENTS.md（どの会社の AI も読む）。この下は Claude Code だけの決まり。無ければ何も書かない -->
 
-## 構成
+## Claude Code だけの決まり
 
-- `.claude-plugin/marketplace.json` — 公開しているプラグインの一覧。プラグインを増やしたらここに足す
-- `plugins/<name>/` — プラグイン本体。`.claude-plugin/plugin.json` / `hooks/hooks.json` / `scripts/` / `skills/<skill>/SKILL.md` / `README.md` / `LICENSE`
-- `docs/images/` — README に貼る画像。`plugins/<name>/` の中には置かない（プラグインのフォルダは利用者のインストールで丸ごと写されるため）
-- 単体のスキルを出すときは `skills/<name>/` に平置きし、`marketplace.json` で束ねる（まだ無い）
-
-## 守ること
-
-- **個人の事情を入れない。** 固定パス・見出し語・個人のルールは `userConfig` に出す。絶対パス・実名以外の個人情報・作者の作業記録（logs・引き継ぎ）はコミットしない。
-  ただし README の表示例は作者の実際の画面でよい（2026-10-20 本人「内容としては問題ないし、例として、逆にそういった内容が含まれている方がいいと判断した。」）
-- **言語**：README は日本語＋冒頭に英語 1 段落。フックの出力は日英併記。スキル本文は日本語
-- **フックの処理はシェルスクリプトに置き、`hooks.json` は登録だけにする。** スクリプトを単体で叩いて試せる形を保つ
-- **フックは、プロジェクトに無いもの（TODO.md など）を黙って飛ばす。** エラーを出さない
-- **`userConfig` の値**：フックには `CLAUDE_PLUGIN_OPTION_<キーの大文字>` の環境変数で届く。スキル本文では `${user_config.<キー>}` が置き換わる（Bash ツールで動くコマンドには環境変数が届く保証が無いので、引数で渡す）
-- **利用者に届ける変更は `plugin.json` の `version` を上げる。** 上げないと届かない
-- **README に「このプラグインが実行するもの」（読む・書く・送るもの）を書く。** フックは利用者の権限で動くため
-- 変更したら CI と同じ検査を回す：JSON（`jq empty`）、`bash -n` と shellcheck（手元は `npx --yes shellcheck <ファイル>`）、`plugins/*/scripts/test-*.sh`、
-  `claude plugin validate . --strict` と `claude plugin validate plugins/<name> --strict`
-- プラグイン名は `claude-`・`anthropic-` で始めない。名前は公開後に変えにくい
-- コメントは日本語で書く。関数には役割のコメントを付ける
+- PR の作成からマージまでは `apps-workflow:pr-flow` を使う
+- スキルやエージェントの定義を作る・説明文を直すときは、`skill-creator` を呼ぶ
+- Claude Code の設定・プラグイン・スキルの挙動を文書に書く前に、ディスク上の現物で確かめる（会話に読み込まれた物は起動時の写し）
+- 見せ方や仕組みの方向が 2 つ以上あり、好みか設計判断が要るときは、`apps-workflow:compete`（複数の AI に案を作らせて比べる）を 1 行で提案し、OK をもらってから始める
+- 危なさが「高」の PR・ユーザーが「レビューして」と言ったときは、スキル `ask-other-ai` の「アプリのレビュー」のとおりに、ほかの会社の AI にもレビューさせる
+- Codex は `apps-workflow` の `codex-run.sh` を通して呼び、`codex exec` を直接組み立てない
+- ファイルの変更は Edit / Write で行う（シェルでの書き換えは auto モードの審査に止められることがある）
